@@ -2,6 +2,7 @@ package info.cancertools.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -128,141 +129,241 @@ fun CalculatorScreen(
             it.gLevel == result.gParam.level
     }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            TnmDropdown(
-                label = "Body Zone",
-                selected = selectedZone.name,
-                options = stageableZones.map { it.name },
-                onSelect = { selectedZoneName = it }
-            )
-        }
-        item {
-            TnmDropdown(
-                label = "Specific Cancer",
-                selected = selectedCancer.name,
-                options = selectedZone.cancers.map { it.name },
-                onSelect = { selectedCancerName = it }
-            )
-        }
-        item {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val isTwoPane = maxWidth >= 720.dp
+
+        if (isTwoPane) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    TnmDropdown(
-                        label = "Primary Tumor (T)",
-                        selected = selectedT,
-                        options = tOptions,
-                        onSelect = { selectedT = it }
-                    )
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        TnmDropdown(
+                            label = "Body Zone",
+                            selected = selectedZone.name,
+                            options = stageableZones.map { it.name },
+                            onSelect = { selectedZoneName = it }
+                        )
+                    }
+                    item {
+                        TnmDropdown(
+                            label = "Specific Cancer",
+                            selected = selectedCancer.name,
+                            options = selectedZone.cancers.map { it.name },
+                            onSelect = { selectedCancerName = it }
+                        )
+                    }
+                    item {
+                        TnmDropdown(
+                            label = "Primary Tumor (T)",
+                            selected = selectedT,
+                            options = tOptions,
+                            onSelect = { selectedT = it }
+                        )
+                    }
+                    item {
+                        TnmDropdown(
+                            label = "Lymph Nodes (N)",
+                            selected = selectedN,
+                            options = nOptions,
+                            onSelect = { selectedN = it }
+                        )
+                    }
+                    item {
+                        TnmDropdown(
+                            label = "Metastases (M)",
+                            selected = selectedM,
+                            options = mOptions,
+                            onSelect = { selectedM = it }
+                        )
+                    }
+                    if (gOptions.any { it != "-" && it.isNotBlank() }) {
+                        item {
+                            TnmDropdown(
+                                label = "Grade (G)",
+                                selected = selectedG,
+                                options = gOptions,
+                                onSelect = { selectedG = it }
+                            )
+                        }
+                    }
                 }
-                Box(modifier = Modifier.weight(1f)) {
-                    TnmDropdown(
-                        label = "Lymph Nodes (N)",
-                        selected = selectedN,
-                        options = nOptions,
-                        onSelect = { selectedN = it }
-                    )
+
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (result != null) {
+                        item {
+                            StageResultCard(
+                                result = result,
+                                notes = selectedCancer.notesS,
+                                isBookmarked = isBookmarked,
+                                onToggleBookmark = {
+                                    onToggleStageBookmark(selectedCancer.name, result, isBookmarked)
+                                }
+                            )
+                        }
+                    }
                 }
             }
-        }
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(modifier = Modifier.weight(1f)) {
+                item {
                     TnmDropdown(
-                        label = "Metastases (M)",
-                        selected = selectedM,
-                        options = mOptions,
-                        onSelect = { selectedM = it }
+                        label = "Body Zone",
+                        selected = selectedZone.name,
+                        options = stageableZones.map { it.name },
+                        onSelect = { selectedZoneName = it }
                     )
                 }
-                if (gOptions.any { it != "-" && it.isNotBlank() }) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        TnmDropdown(
-                            label = "Grade (G)",
-                            selected = selectedG,
-                            options = gOptions,
-                            onSelect = { selectedG = it }
+                item {
+                    TnmDropdown(
+                        label = "Specific Cancer",
+                        selected = selectedCancer.name,
+                        options = selectedZone.cancers.map { it.name },
+                        onSelect = { selectedCancerName = it }
+                    )
+                }
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            TnmDropdown(
+                                label = "Primary Tumor (T)",
+                                selected = selectedT,
+                                options = tOptions,
+                                onSelect = { selectedT = it }
+                            )
+                        }
+                        Box(modifier = Modifier.weight(1f)) {
+                            TnmDropdown(
+                                label = "Lymph Nodes (N)",
+                                selected = selectedN,
+                                options = nOptions,
+                                onSelect = { selectedN = it }
+                            )
+                        }
+                    }
+                }
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(modifier = Modifier.weight(1f)) {
+                            TnmDropdown(
+                                label = "Metastases (M)",
+                                selected = selectedM,
+                                options = mOptions,
+                                onSelect = { selectedM = it }
+                            )
+                        }
+                        if (gOptions.any { it != "-" && it.isNotBlank() }) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                TnmDropdown(
+                                    label = "Grade (G)",
+                                    selected = selectedG,
+                                    options = gOptions,
+                                    onSelect = { selectedG = it }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (result != null) {
+                    item {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        StageResultCard(
+                            result = result,
+                            notes = selectedCancer.notesS,
+                            isBookmarked = isBookmarked,
+                            onToggleBookmark = {
+                                onToggleStageBookmark(selectedCancer.name, result, isBookmarked)
+                            }
                         )
                     }
                 }
             }
         }
+    }
+}
 
-        if (result != null) {
-            item {
-                Spacer(modifier = Modifier.height(4.dp))
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-                ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text(
-                                    text = "Resulting Stage",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                                Text(
-                                    text = result.stageLevel,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                            }
-                            IconButton(
-                                onClick = {
-                                    onToggleStageBookmark(selectedCancer.name, result, isBookmarked)
-                                }
-                            ) {
-                                Icon(
-                                    imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                                    contentDescription = "Save stage",
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(10.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f))
-                        Spacer(modifier = Modifier.height(10.dp))
-                        LegendRow(result.tParam.level, result.tParam.desc)
-                        LegendRow(result.nParam.level, result.nParam.desc)
-                        LegendRow(result.mParam.level, result.mParam.desc)
-                        if (result.gParam.level != "-") {
-                            LegendRow(result.gParam.level, result.gParam.desc)
-                        }
-                        if (selectedCancer.notesS.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f))
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = "Staging Notes",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            selectedCancer.notesS.forEach { note ->
-                                Text(
-                                    text = "• $note",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f)
-                                )
-                            }
-                        }
-                    }
+@Composable
+private fun StageResultCard(
+    result: StagingResult,
+    notes: List<String>,
+    isBookmarked: Boolean,
+    onToggleBookmark: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    ) {
+        Column(modifier = Modifier.padding(18.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "Resulting Stage",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Text(
+                        text = result.stageLevel,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                IconButton(onClick = onToggleBookmark) {
+                    Icon(
+                        imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+                        contentDescription = "Save stage",
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f))
+            Spacer(modifier = Modifier.height(10.dp))
+            LegendRow(result.tParam.level, result.tParam.desc)
+            LegendRow(result.nParam.level, result.nParam.desc)
+            LegendRow(result.mParam.level, result.mParam.desc)
+            if (result.gParam.level != "-") {
+                LegendRow(result.gParam.level, result.gParam.desc)
+            }
+            if (notes.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                HorizontalDivider(color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f))
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Staging Notes",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                notes.forEach { note ->
+                    Text(
+                        text = "• $note",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.88f)
+                    )
                 }
             }
         }

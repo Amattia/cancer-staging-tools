@@ -22,8 +22,8 @@ android {
         applicationId = "info.cancertools"
         minSdk = 21
         targetSdk = 36
-        versionCode = 16
-        versionName = "3.0.0"
+        versionCode = 17
+        versionName = "3.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

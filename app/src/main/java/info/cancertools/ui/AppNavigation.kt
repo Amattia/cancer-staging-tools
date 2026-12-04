@@ -2,9 +2,12 @@ package info.cancertools.ui
 
 import android.net.Uri
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,6 +25,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -86,86 +91,111 @@ fun CancerStagingAppRoot(viewModel: MainViewModel) {
 
     val isTopLevel = TopLevelDest.entries.any { it.route == currentRoute }
 
-    Scaffold(
-        topBar = {
-            if (isTopLevel) {
-                val (title, subtitle) = when (currentRoute) {
-                    TopLevelDest.CANCERS.route -> "AJCC Staging" to "Cancer Staging Tools • Anatomical Atlas"
-                    TopLevelDest.CALCULATOR.route -> "TNM Calculator" to "Cancer Staging Tools • Stage Engine"
-                    TopLevelDest.CTCAE.route -> "CTCAE" to "Cancer Staging Tools • ${ctcaeVersion.displayName}"
-                    TopLevelDest.BOOKMARKS.route -> "Bookmarks" to "Cancer Staging Tools • Saved Offline"
-                    else -> "Cancer Staging Tools" to "Clinical Reference"
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useNavRail = maxWidth >= 600.dp
+
+        val navigateTopLevel: (TopLevelDest) -> Unit = { dest ->
+            navController.navigate(dest.route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
                 }
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        titleContentColor = Color.White,
-                        actionIconContentColor = Color.White
-                    ),
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Image(
-                                painter = painterResource(id = R.drawable.splash_ribbon_logo),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = title,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White
-                                )
-                                Text(
-                                    text = subtitle,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = Color(0xFFB5EBFF)
-                                )
-                            }
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = { navController.navigate("settings") }) {
-                            Icon(Icons.Default.Settings, contentDescription = "Settings")
-                        }
-                        IconButton(onClick = { navController.navigate("about") }) {
-                            Icon(Icons.Default.Info, contentDescription = "About")
-                        }
-                    }
-                )
-            }
-        },
-        bottomBar = {
-            if (isTopLevel) {
-                NavigationBar {
-                    TopLevelDest.entries.forEach { dest ->
-                        NavigationBarItem(
-                            selected = currentRoute == dest.route,
-                            onClick = {
-                                navController.navigate(dest.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(dest.icon, contentDescription = dest.label) },
-                            label = { Text(dest.label) }
-                        )
-                    }
-                }
+                launchSingleTop = true
+                restoreState = true
             }
         }
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = TopLevelDest.CANCERS.route,
-            modifier = Modifier.padding(innerPadding)
-        ) {
+
+        Scaffold(
+            topBar = {
+                if (isTopLevel) {
+                    val (title, subtitle) = when (currentRoute) {
+                        TopLevelDest.CANCERS.route -> "AJCC Staging" to "Cancer Staging Tools • Anatomical Atlas"
+                        TopLevelDest.CALCULATOR.route -> "TNM Calculator" to "Cancer Staging Tools • Stage Engine"
+                        TopLevelDest.CTCAE.route -> "CTCAE" to "Cancer Staging Tools • ${ctcaeVersion.displayName}"
+                        TopLevelDest.BOOKMARKS.route -> "Bookmarks" to "Cancer Staging Tools • Saved Offline"
+                        else -> "Cancer Staging Tools" to "Clinical Reference"
+                    }
+                    TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            titleContentColor = Color.White,
+                            actionIconContentColor = Color.White
+                        ),
+                        title = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.splash_ribbon_logo),
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
+                                    Text(
+                                        text = title,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                    Text(
+                                        text = subtitle,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Color(0xFFB5EBFF)
+                                    )
+                                }
+                            }
+                        },
+                        actions = {
+                            IconButton(onClick = { navController.navigate("settings") }) {
+                                Icon(Icons.Default.Settings, contentDescription = "Settings")
+                            }
+                            IconButton(onClick = { navController.navigate("about") }) {
+                                Icon(Icons.Default.Info, contentDescription = "About")
+                            }
+                        }
+                    )
+                }
+            },
+            bottomBar = {
+                if (isTopLevel && !useNavRail) {
+                    NavigationBar {
+                        TopLevelDest.entries.forEach { dest ->
+                            NavigationBarItem(
+                                selected = currentRoute == dest.route,
+                                onClick = { navigateTopLevel(dest) },
+                                icon = { Icon(dest.icon, contentDescription = dest.label) },
+                                label = { Text(dest.label) }
+                            )
+                        }
+                    }
+                }
+            }
+        ) { innerPadding ->
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                if (isTopLevel && useNavRail) {
+                    NavigationRail(modifier = Modifier.fillMaxHeight()) {
+                        Spacer(modifier = Modifier.weight(1f))
+                        TopLevelDest.entries.forEach { dest ->
+                            NavigationRailItem(
+                                selected = currentRoute == dest.route,
+                                onClick = { navigateTopLevel(dest) },
+                                icon = { Icon(dest.icon, contentDescription = dest.label) },
+                                label = { Text(dest.label) }
+                            )
+                        }
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+
+                NavHost(
+                    navController = navController,
+                    startDestination = TopLevelDest.CANCERS.route,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                ) {
             composable(TopLevelDest.CANCERS.route) {
                 CancersListScreen(
                     zones = zones,
@@ -324,5 +354,7 @@ fun CancerStagingAppRoot(viewModel: MainViewModel) {
                 AboutScreen(onBack = { navController.popBackStack() })
             }
         }
+        }
     }
+}
 }
